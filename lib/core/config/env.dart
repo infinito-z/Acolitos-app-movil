@@ -1,0 +1,9 @@
+/// Configuración inyectada con `--dart-define-from-file=env/dev.json`.
+/// Nunca incluir la service_role key aquí.
+abstract final class Env {
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  static bool get hasSupabase =>
+      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+}
