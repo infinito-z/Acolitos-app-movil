@@ -55,3 +55,7 @@ String monthShortOf(int month) {
 /// "Noviembre 2026" para una fecha de pared.
 String monthYearOf(DateTime wall) =>
     '${_cap(_months[wall.month - 1])} ${wall.year}';
+
+/// "20 de febrero de 2021" para una fecha de pared (sin conversión de zona).
+String dateLongOf(DateTime wall) =>
+    '${wall.day} de ${_months[wall.month - 1]} de ${wall.year}';
