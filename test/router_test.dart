@@ -37,6 +37,7 @@ void main() {
       expect(r('/admin'), '/login');
       expect(r('/login'), isNull);
       expect(r('/forgot-password'), isNull);
+      expect(r('/verify-code'), isNull);
     });
 
     test('needsPassword fuerza /set-password', () {

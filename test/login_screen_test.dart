@@ -67,15 +67,92 @@ void main() {
     expect(find.text('Perfil'), findsOneWidget);
   });
 
-  testWidgets('recuperar contraseña envía el correo y confirma', (tester) async {
+  testWidgets('recuperar contraseña envía el código y pasa a pedirlo', (tester) async {
     final repo = await pumpLogin(tester);
     await tester.tap(find.text('¿Olvidaste tu contraseña?'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'mateo@correo.pe');
-    await tester.tap(find.text('Enviar enlace'));
+    await tester.tap(find.text('Enviar código'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('reset:mateo@correo.pe'));
-    expect(find.textContaining('recibirás un enlace'), findsOneWidget);
+    expect(find.text('Ingresa tu código'), findsOneWidget);
+    // El correo llega ya escrito.
+    expect(find.text('mateo@correo.pe'), findsOneWidget);
+  });
+
+  testWidgets('código correcto lleva a definir la contraseña', (tester) async {
+    final repo = await pumpLogin(tester);
+    await tester.tap(find.text('¿Olvidaste tu contraseña?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'mateo@correo.pe');
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(1), FakeAuthRepository.validCode);
+    await tester.tap(find.text('Verificar código'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('verify:recovery:mateo@correo.pe:123456'));
+    expect(find.text('Crea tu contraseña'), findsOneWidget);
+    expect(find.text('Perfil'), findsNothing); // no pasó por Inicio
+  });
+
+  testWidgets('código incorrecto muestra el error y se queda', (tester) async {
+    final repo = await pumpLogin(tester);
+    await tester.tap(find.text('¿Olvidaste tu contraseña?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'mateo@correo.pe');
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(1), '999999');
+    await tester.tap(find.text('Verificar código'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('incorrecto o ya venció'), findsOneWidget);
+    expect(find.text('Crea tu contraseña'), findsNothing);
+    expect(repo.session, isFalse);
+  });
+
+  testWidgets('el código solo acepta de 6 a 10 dígitos', (tester) async {
+    final repo = await pumpLogin(tester);
+    await tester.tap(find.text('Tengo un código de invitación'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activa tu cuenta'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'ana@correo.pe');
+    await tester.enterText(find.byType(TextField).at(1), '123');
+    await tester.tap(find.text('Verificar código'));
+    await tester.pumpAndSettle();
+    expect(find.text('El código son entre 6 y 10 dígitos.'), findsOneWidget);
+    expect(repo.calls.where((c) => c.startsWith('verify')), isEmpty);
+  });
+
+  testWidgets('invitación: canjea el código y define la contraseña', (tester) async {
+    final repo = await pumpLogin(tester);
+    await tester.tap(find.text('Tengo un código de invitación'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'ana@correo.pe');
+    await tester.enterText(find.byType(TextField).at(1), '123456');
+    await tester.tap(find.text('Verificar código'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('verify:invite:ana@correo.pe:123456'));
+    expect(find.text('Crea tu contraseña'), findsOneWidget);
+  });
+
+  testWidgets('reenviar código vuelve a pedirlo al servidor', (tester) async {
+    final repo = await pumpLogin(tester);
+    await tester.tap(find.text('¿Olvidaste tu contraseña?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'mateo@correo.pe');
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reenviar código'));
+    await tester.pumpAndSettle();
+    expect(repo.calls.where((c) => c == 'reset:mateo@correo.pe').length, 2);
+    expect(find.text('Te enviamos un código nuevo.'), findsOneWidget);
   });
 
   testWidgets('definir contraseña valida longitud y coincidencia', (tester) async {

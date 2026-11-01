@@ -17,6 +17,15 @@ void main() {
       expect(e.message, 'Correo o contraseña incorrectos.');
     });
 
+    test('código vencido o incorrecto', () {
+      final e = mapError(const AuthApiException(
+        'Token has expired or is invalid',
+        statusCode: '403',
+        code: 'otp_expired',
+      ));
+      expect(e.message, contains('incorrecto o ya venció'));
+    });
+
     test('límite de intentos', () {
       final e = mapError(const AuthApiException(
         'rate limit',
