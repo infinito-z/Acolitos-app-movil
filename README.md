@@ -77,8 +77,13 @@ update public.profiles set role = 'admin' where id = '<uuid del usuario>';
 
 Pasos manuales en el panel de Supabase (no se pueden versionar):
 
+- [ ] **Auth → Email Templates**: pegar `supabase/email-templates/recovery.html` ("Reset Password") e
+      `invite.html` ("Invite user"). La app usa **códigos** (`{{ .Token }}`), no enlaces: los escáneres de
+      correo (Gmail) abren los enlaces de un solo uso antes que el usuario y los dejan inválidos.
+- [ ] **Auth → Sign In / Providers → Email**: "Email OTP Expiration" en 86400 s para que las invitaciones no venzan
+      el mismo día; la longitud por defecto (6) es la que espera la app (acepta 6–10).
 - [ ] **Auth → Sign In / Providers**: desactivar "Allow new users to sign up" (solo invitaciones).
-- [ ] **Auth → URL Configuration**: añadir `pe.sanjuanmacias.acolitos://auth-callback` a Redirect URLs.
+- [ ] **Auth → URL Configuration**: `Site URL` real (no `localhost:3000`) y `pe.sanjuanmacias.acolitos://auth-callback` en Redirect URLs.
 - [ ] **Auth → Password security**: activar *Leaked password protection* (requiere plan Pro).
 - [ ] **Auth → SMTP**: configurar un SMTP propio (el de Supabase tiene límite bajo de correos).
 - [ ] **Storage**: confirmar que `avatars` es privado (límite 2 MB, JPG/PNG/WebP).
