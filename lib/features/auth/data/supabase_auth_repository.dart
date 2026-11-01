@@ -64,6 +64,23 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> verifyCode({
+    required String email,
+    required String code,
+    required CodeKind kind,
+  }) async {
+    try {
+      await _auth.verifyOTP(
+        email: email.trim(),
+        token: code.trim(),
+        type: kind == CodeKind.recovery ? OtpType.recovery : OtpType.invite,
+      );
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  @override
   Future<void> setPassword(String password) async {
     try {
       await _auth.updateUser(

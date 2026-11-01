@@ -22,6 +22,10 @@ enum AuthStatus {
 class AuthController extends Notifier<AuthStatus> {
   StreamSubscription<AuthEventType>? _sub;
 
+  /// Mientras se canjea un código, los eventos de sesión no deben llevar a Inicio
+  /// (primero hay que definir la contraseña).
+  bool _verifying = false;
+
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
   @override
@@ -38,6 +42,12 @@ class AuthController extends Notifier<AuthStatus> {
   }
 
   void _onEvent(AuthEventType event) {
+    if (_verifying &&
+        (event == AuthEventType.signedIn ||
+            event == AuthEventType.userUpdated ||
+            event == AuthEventType.passwordRecovery)) {
+      return;
+    }
     switch (event) {
       case AuthEventType.signedOut:
         state = AuthStatus.signedOut;
@@ -57,6 +67,17 @@ class AuthController extends Notifier<AuthStatus> {
       _repo.signIn(email: email, password: password);
 
   Future<void> sendPasswordReset(String email) => _repo.sendPasswordReset(email);
+
+  /// Canjea el código del correo; si es válido pasa a definir la contraseña.
+  Future<void> verifyCode(String email, String code, CodeKind kind) async {
+    _verifying = true;
+    try {
+      await _repo.verifyCode(email: email, code: code, kind: kind);
+      state = AuthStatus.needsPassword;
+    } finally {
+      _verifying = false;
+    }
+  }
 
   Future<void> setPassword(String password) async {
     await _repo.setPassword(password);

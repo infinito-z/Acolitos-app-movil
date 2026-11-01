@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radii.dart';
@@ -15,6 +16,7 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.obscureText = false,
     this.errorText,
+    this.inputFormatters,
   });
 
   final String label;
@@ -25,6 +27,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool obscureText;
   final String? errorText;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -45,6 +48,7 @@ class AppTextField extends StatelessWidget {
             keyboardType: keyboardType,
             onChanged: onChanged,
             obscureText: obscureText,
+            inputFormatters: inputFormatters,
             style: const TextStyle(fontSize: 14, color: AppColors.navy),
             decoration: InputDecoration(hintText: hint, errorText: errorText),
           ),

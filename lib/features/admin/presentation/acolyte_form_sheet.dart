@@ -46,7 +46,7 @@ Future<void> showAcolyteSheet(
     AppToast.show(
       context,
       existing == null
-          ? 'Invitación enviada. El acólito definirá su contraseña desde el correo.'
+          ? 'Invitación enviada. El acólito recibirá un código por correo.'
           : 'Datos del acólito actualizados.',
     );
   }

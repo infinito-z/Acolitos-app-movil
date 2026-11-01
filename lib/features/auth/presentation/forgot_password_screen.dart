@@ -22,7 +22,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   String? _emailError;
   String? _formError;
   bool _busy = false;
-  bool _sent = false;
 
   @override
   void dispose() {
@@ -41,7 +40,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(authControllerProvider.notifier).sendPasswordReset(_email.text);
-      if (mounted) setState(() => _sent = true);
+      if (mounted) {
+        context.pushReplacement(Uri(
+          path: '/verify-code',
+          queryParameters: {'kind': 'recovery', 'email': _email.text.trim()},
+        ).toString());
+      }
     } catch (e) {
       if (mounted) setState(() => _formError = mapError(e).message);
     } finally {
@@ -53,34 +57,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Recuperar contraseña',
-      subtitle: 'Te enviaremos un enlace para crear una nueva.',
+      subtitle: 'Te enviaremos un código por correo para crear una nueva.',
       onBack: () => context.pop(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_sent) ...[
-            const FormBanner(
-              'Si el correo está registrado, recibirás un enlace en unos minutos. '
-              'Ábrelo desde este teléfono.',
-              success: true,
-            ),
-            const SizedBox(height: 16),
-            OutlineButton('Volver a ingresar', onPressed: () => context.pop()),
-          ] else ...[
-            AppTextField(
-              label: 'Correo',
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              errorText: _emailError,
-            ),
-            if (_formError != null) ...[
-              const SizedBox(height: 14),
-              FormBanner(_formError!),
-            ],
-            const SizedBox(height: 18),
-            PrimaryButton(_busy ? 'Enviando…' : 'Enviar enlace',
-                onPressed: _busy ? null : _submit),
+          AppTextField(
+            label: 'Correo',
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            errorText: _emailError,
+          ),
+          if (_formError != null) ...[
+            const SizedBox(height: 14),
+            FormBanner(_formError!),
           ],
+          const SizedBox(height: 18),
+          PrimaryButton(_busy ? 'Enviando…' : 'Enviar código',
+              onPressed: _busy ? null : _submit),
         ],
       ),
     );

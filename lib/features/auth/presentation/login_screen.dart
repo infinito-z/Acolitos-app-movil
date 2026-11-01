@@ -94,6 +94,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
+          TextButton(
+            onPressed:
+                _busy ? null : () => context.push('/verify-code?kind=invite'),
+            child: const Text(
+              'Tengo un código de invitación',
+              style: TextStyle(
+                color: AppColors.textSoft,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -63,6 +63,24 @@ class FakeAuthRepository implements AuthRepository {
     calls.add('reset:$email');
   }
 
+  /// Código válido en los tests.
+  static const validCode = '123456';
+
+  @override
+  Future<void> verifyCode({
+    required String email,
+    required String code,
+    required CodeKind kind,
+  }) async {
+    calls.add('verify:${kind.name}:$email:$code');
+    if (code != validCode) {
+      throw const AppFailure('El código es incorrecto o ya venció. Pide uno nuevo.');
+    }
+    session = true;
+    mustSet = true;
+    emit(AuthEventType.signedIn);
+  }
+
   @override
   Future<void> setPassword(String password) async {
     calls.add('setPassword');

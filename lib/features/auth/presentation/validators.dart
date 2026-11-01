@@ -21,3 +21,13 @@ String? validateNewPassword(String value) {
 
 String? validatePasswordMatch(String password, String confirm) =>
     password == confirm ? null : 'Las contraseñas no coinciden.';
+
+final _codeRe = RegExp(r'^\d{6,10}$');
+
+/// Código numérico de un solo uso (Supabase envía 6 dígitos por defecto).
+String? validateCode(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return 'Escribe el código del correo.';
+  if (!_codeRe.hasMatch(v)) return 'El código son entre 6 y 10 dígitos.';
+  return null;
+}

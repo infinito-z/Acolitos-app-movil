@@ -33,6 +33,9 @@ AppFailure mapError(Object error) {
     if (code == 'same_password') {
       return const AppFailure('La nueva contraseña debe ser distinta a la actual.');
     }
+    if (code == 'otp_expired' || msg.contains('token has expired') || msg.contains('otp')) {
+      return const AppFailure('El código es incorrecto o ya venció. Pide uno nuevo.');
+    }
     if (code == 'weak_password') {
       return const AppFailure('La contraseña es muy débil. Usa 8 caracteres o más.');
     }

@@ -11,8 +11,10 @@ import '../../features/attendance/presentation/attendance_screen.dart';
 import '../../features/auth/domain/profile.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
+import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/set_password_screen.dart';
+import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/masses/presentation/calendar_screen.dart';
 import '../../features/masses/presentation/manage_masses_screen.dart';
@@ -23,7 +25,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/widget_gallery.dart';
 
-const _publicPaths = {'/login', '/forgot-password'};
+const _publicPaths = {'/login', '/forgot-password', '/verify-code'};
 
 /// Reglas de redirección. Es UX: la protección real de los datos está en RLS.
 String? redirectFor({
@@ -71,6 +73,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/verify-code',
+        builder: (_, state) => VerifyCodeScreen(
+          kind: state.uri.queryParameters['kind'] == 'invite'
+              ? CodeKind.invite
+              : CodeKind.recovery,
+          email: state.uri.queryParameters['email'] ?? '',
+        ),
       ),
       GoRoute(path: '/set-password', builder: (_, _) => const SetPasswordScreen()),
       GoRoute(
