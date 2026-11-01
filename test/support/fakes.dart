@@ -14,6 +14,8 @@ import 'package:acolitos_app/features/auth/presentation/auth_providers.dart';
 import 'package:acolitos_app/features/masses/domain/mass.dart';
 import 'package:acolitos_app/features/masses/presentation/mass_providers.dart';
 import 'package:acolitos_app/features/auth/domain/profile.dart';
+import 'package:acolitos_app/features/notifications/domain/app_notification.dart';
+import 'package:acolitos_app/features/notifications/presentation/notification_providers.dart';
 import 'package:acolitos_app/features/personal_events/domain/personal_event.dart';
 import 'package:acolitos_app/features/personal_events/domain/reminder_scheduler.dart';
 import 'package:acolitos_app/features/personal_events/presentation/personal_event_providers.dart';
@@ -497,6 +499,78 @@ AcolyteRecord testRecord(
       isActive: active,
     );
 
+AppNotification testNotification(
+  String id, {
+  NotificationType type = NotificationType.announcement,
+  String title = 'Retiro de acólitos',
+  String body = 'Salida a las 7:30 am.',
+  String? massId,
+  bool read = false,
+  DateTime? at,
+}) =>
+    AppNotification(
+      id: id,
+      type: type,
+      title: title,
+      body: body,
+      createdAt: at ?? DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+      massId: massId,
+      readAt: read ? DateTime.now().toUtc() : null,
+    );
+
+class FakeNotificationRepository implements NotificationRepository {
+  FakeNotificationRepository([List<AppNotification> initial = const []])
+      : _items = [...initial];
+
+  List<AppNotification> _items;
+  final _changes = StreamController<List<AppNotification>>.broadcast();
+  final calls = <String>[];
+  String? failWith;
+
+  List<AppNotification> get items => List.unmodifiable(_items);
+
+  void _emit() => _changes.add(List.unmodifiable(_items));
+
+  /// Simula una notificación nueva que llega por Realtime.
+  void push(AppNotification n) {
+    _items = [n, ..._items];
+    _emit();
+  }
+
+  @override
+  Stream<List<AppNotification>> watch() => Stream.multi((c) {
+        c.add(List.unmodifiable(_items));
+        final sub = _changes.stream.listen(c.add);
+        c.onCancel = sub.cancel;
+      });
+
+  @override
+  Future<void> markRead(String id) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('read:$id');
+    final now = DateTime.now().toUtc();
+    _items = [for (final n in _items) n.id == id ? n.markedRead(now) : n];
+    _emit();
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('readAll');
+    final now = DateTime.now().toUtc();
+    _items = [for (final n in _items) n.markedRead(now)];
+    _emit();
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('delete:$id');
+    _items = _items.where((n) => n.id != id).toList();
+    _emit();
+  }
+}
+
 /// Overrides listos para montar la app con datos de prueba.
 List<Override> appOverrides({
   required FakeAuthRepository auth,
@@ -507,6 +581,7 @@ List<Override> appOverrides({
   FakeReminderScheduler? reminders,
   FakeProfileRepository? profileRepo,
   FakeAdminRepository? admin,
+  FakeNotificationRepository? notifications,
   Future<PickedImage?> Function()? picker,
 }) =>
     [
@@ -523,5 +598,7 @@ List<Override> appOverrides({
       profileRepositoryProvider
           .overrideWithValue(profileRepo ?? FakeProfileRepository()),
       adminRepositoryProvider.overrideWithValue(admin ?? FakeAdminRepository()),
+      notificationRepositoryProvider
+          .overrideWithValue(notifications ?? FakeNotificationRepository()),
       if (picker != null) imagePickerProvider.overrideWithValue(picker),
     ];

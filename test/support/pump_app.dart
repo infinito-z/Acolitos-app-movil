@@ -34,6 +34,7 @@ Future<TestApp> pumpApp(
   FakeReminderScheduler? reminders,
   FakeProfileRepository? profileRepo,
   FakeAdminRepository? admin,
+  FakeNotificationRepository? notifications,
   Future<PickedImage?> Function()? picker,
   Profile? profile,
 }) async {
@@ -54,6 +55,7 @@ Future<TestApp> pumpApp(
       reminders: reminders,
       profileRepo: profileRepo,
       admin: admin,
+      notifications: notifications,
       picker: picker,
     ),
   );
