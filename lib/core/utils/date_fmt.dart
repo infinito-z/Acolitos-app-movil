@@ -59,3 +59,15 @@ String monthYearOf(DateTime wall) =>
 /// "20 de febrero de 2021" para una fecha de pared (sin conversión de zona).
 String dateLongOf(DateTime wall) =>
     '${wall.day} de ${_months[wall.month - 1]} de ${wall.year}';
+
+/// "Ahora", "hace 5 min", "hace 3 h", "Ayer" o "sáb 31 oct".
+String timeAgo(DateTime instant, {DateTime? now}) {
+  final at = now ?? DateTime.now();
+  final diff = at.difference(instant);
+  if (diff.inMinutes < 1) return 'Ahora';
+  if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+  final days = limaDaysBetween(instant, at);
+  if (days == 0) return 'hace ${diff.inHours} h';
+  if (days == 1) return 'Ayer';
+  return dayShort(instant);
+}
