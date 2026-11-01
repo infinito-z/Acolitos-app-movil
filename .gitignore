@@ -49,3 +49,7 @@ env/*.json
 !env/*.example
 .env
 
+# Firma de Android (nunca subir)
+android/key.properties
+*.jks
+*.keystore
