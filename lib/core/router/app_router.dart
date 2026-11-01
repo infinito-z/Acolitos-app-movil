@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../features/admin/presentation/admin_panel_screen.dart';
+import '../../features/admin/presentation/manage_acolytes_screen.dart';
 import '../../features/announcements/presentation/manage_announcements_screen.dart';
 import '../../features/attendance/presentation/attendance_screen.dart';
 import '../../features/auth/domain/profile.dart';
@@ -102,6 +103,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: 'misas',
                   builder: (_, _) => const ManageMassesScreen(),
+                ),
+                GoRoute(
+                  path: 'acolitos',
+                  builder: (_, _) => const ManageAcolytesScreen(),
                 ),
                 GoRoute(
                   path: 'avisos',
