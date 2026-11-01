@@ -4,14 +4,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/auth_providers.dart';
+import 'features/personal_events/presentation/personal_event_providers.dart';
 
 class AcolitosApp extends ConsumerWidget {
   const AcolitosApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Al cerrar sesión no deben quedar recordatorios del usuario anterior.
+    ref.listen(authControllerProvider, (prev, next) {
+      if (next == AuthStatus.signedOut) {
+        ref.read(reminderSchedulerProvider).cancelAll();
+      }
+    });
     return MaterialApp.router(
-      title: 'Acólitos Santa Rosa',
+      title: 'Acólitos San Juan Macías',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: ref.watch(appRouterProvider),
