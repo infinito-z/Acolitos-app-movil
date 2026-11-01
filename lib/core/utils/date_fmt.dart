@@ -1,0 +1,47 @@
+import 'lima_time.dart';
+
+const _weekdays = [
+  'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
+];
+const _months = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+  'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+String _cap(String s) => s[0].toUpperCase() + s.substring(1);
+
+/// "sáb 31 oct" (instante UTC mostrado en hora de Lima).
+String dayShort(DateTime instant) {
+  final l = toLima(instant);
+  return '${_weekdays[l.weekday - 1].substring(0, 3)} ${l.day} '
+      '${_months[l.month - 1].substring(0, 3)}';
+}
+
+/// "Sábado 31 de octubre".
+String dayLong(DateTime instant) {
+  final l = toLima(instant);
+  return '${_cap(_weekdays[l.weekday - 1])} ${l.day} de ${_months[l.month - 1]}';
+}
+
+/// "OCT" (mes abreviado en mayúsculas).
+String monthAbbr(DateTime instant) =>
+    _months[toLima(instant).month - 1].substring(0, 3).toUpperCase();
+
+int dayOfMonth(DateTime instant) => toLima(instant).day;
+
+/// "19:00" en hora de Lima.
+String timeHm(DateTime instant) {
+  final l = toLima(instant);
+  return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+}
+
+/// "Hoy · 19:00", "Mañana · 09:00" o "sáb 7 nov · 09:00".
+String relativeWhen(DateTime instant, {DateTime? now}) {
+  final days = limaDaysBetween(now ?? DateTime.now(), instant);
+  final day = switch (days) {
+    0 => 'Hoy',
+    1 => 'Mañana',
+    _ => dayShort(instant),
+  };
+  return '$day · ${timeHm(instant)}';
+}
