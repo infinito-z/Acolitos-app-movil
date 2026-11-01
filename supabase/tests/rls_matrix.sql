@@ -86,6 +86,12 @@ begin
     public.zz_try($$insert into public.personal_events (title, starts_at) values ('Examen', now())$$, null, 1));
   res := res || jsonb_build_array(jsonb_build_object('t', 'B no crea evento a nombre de C') ||
     public.zz_try(format('insert into public.personal_events (owner_id, title, starts_at) values (%L, %L, now())', c, 'x'), '42501'));
+  res := res || jsonb_build_array(jsonb_build_object('t', 'B sube su foto a su carpeta') ||
+    public.zz_try(format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'avatars', b::text || '/avatar.jpg'), null, 1));
+  res := res || jsonb_build_array(jsonb_build_object('t', 'B no sube foto en carpeta de C') ||
+    public.zz_try(format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'avatars', c::text || '/avatar.jpg'), '42501'));
+  res := res || jsonb_build_array(jsonb_build_object('t', 'B no sube a la raiz del bucket') ||
+    public.zz_try(format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'avatars', 'avatar.jpg'), '42501'));
   res := res || jsonb_build_array(jsonb_build_object('t', 'B no ejecuta mass_roster') ||
     public.zz_try(format('select * from public.mass_roster(%L)', m1), '42501'));
   res := res || jsonb_build_array(jsonb_build_object('t', 'B no fija avisos') ||
