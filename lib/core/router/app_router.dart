@@ -17,6 +17,8 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/masses/presentation/calendar_screen.dart';
 import '../../features/masses/presentation/manage_masses_screen.dart';
 import '../../features/masses/presentation/mass_detail_screen.dart';
+import '../../features/notifications/presentation/notification_bell.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/widget_gallery.dart';
@@ -74,6 +76,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/misa/:id',
         builder: (_, state) => MassDetailScreen(massId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/notificaciones',
+        builder: (_, _) => const NotificationsScreen(),
       ),
       if (kDebugMode)
         GoRoute(
@@ -153,7 +159,7 @@ class _Shell extends ConsumerWidget {
         branchIdx.indexOf(shell.currentIndex).clamp(0, items.length - 1);
 
     return Scaffold(
-      body: shell,
+      body: NotificationToastListener(child: shell),
       bottomNavigationBar: AppBottomNav(
         items: items,
         currentIndex: current,

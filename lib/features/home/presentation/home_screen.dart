@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_fmt.dart';
 import '../../../core/utils/lima_time.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/badges.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/info_widgets.dart';
@@ -29,6 +28,7 @@ import '../../masses/presentation/attendance_ui.dart';
 import '../../masses/presentation/calendar_controller.dart';
 import '../../personal_events/presentation/personal_event_providers.dart';
 import '../../masses/presentation/mass_providers.dart';
+import '../../notifications/presentation/notification_bell.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -136,24 +136,7 @@ class _Header extends StatelessWidget {
                   ],
                 ),
               ),
-              Semantics(
-                button: true,
-                label: 'Notificaciones',
-                child: Material(
-                  color: const Color(0x1FFFFFFF),
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    // Las notificaciones llegan en la Fase 9.
-                    onTap: () => AppToast.show(context, 'No tienes notificaciones nuevas.'),
-                    child: const SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: Icon(LucideIcons.bell, size: 20, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ),
+              const NotificationBell(),
             ],
           ),
           const SizedBox(height: 14),
