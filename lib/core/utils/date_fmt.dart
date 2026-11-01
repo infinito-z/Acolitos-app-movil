@@ -45,3 +45,13 @@ String relativeWhen(DateTime instant, {DateTime? now}) {
   };
   return '$day · ${timeHm(instant)}';
 }
+
+/// "Nov" para un mes (1-12) ya expresado como fecha de pared (sin conversión de zona).
+String monthShortOf(int month) {
+  final m = _months[month - 1].substring(0, 3);
+  return m[0].toUpperCase() + m.substring(1);
+}
+
+/// "Noviembre 2026" para una fecha de pared.
+String monthYearOf(DateTime wall) =>
+    '${_cap(_months[wall.month - 1])} ${wall.year}';

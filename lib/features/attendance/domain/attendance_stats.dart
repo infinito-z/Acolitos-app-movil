@@ -1,4 +1,5 @@
 import '../../masses/domain/mass.dart';
+import 'attendance_history.dart';
 
 /// Estadísticas del acólito actual (RPC `my_attendance_stats`).
 class AttendanceStats {
@@ -36,4 +37,18 @@ abstract interface class AttendanceRepository {
 
   /// "Deshacer registro": vuelve a Pendiente.
   Future<void> clear(String massId);
+
+  /// Participación de los últimos [months] meses del usuario actual.
+  Future<List<MonthlyPoint>> myMonthly({int months = 5});
+
+  /// Admin: acólitos asignados a la misa con su estado y % anual.
+  Future<List<RosterRow>> roster(String massId);
+
+  /// Admin: corrige la asistencia de un acólito. `status == null` la deja pendiente.
+  /// Sin límite de ventana (la base lo permite solo al administrador).
+  Future<void> setForAcolyte(
+    String massId,
+    String acolyteId,
+    AttendanceStatus? status,
+  );
 }
