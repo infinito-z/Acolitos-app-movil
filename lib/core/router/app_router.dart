@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../features/admin/presentation/admin_panel_screen.dart';
 import '../../features/announcements/presentation/manage_announcements_screen.dart';
+import '../../features/attendance/presentation/attendance_screen.dart';
 import '../../features/auth/domain/profile.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
@@ -17,7 +18,6 @@ import '../../features/masses/presentation/manage_masses_screen.dart';
 import '../../features/masses/presentation/mass_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../widgets/app_bottom_nav.dart';
-import '../widgets/navy_header.dart';
 import '../widgets/widget_gallery.dart';
 
 const _publicPaths = {'/login', '/forgot-password'};
@@ -88,7 +88,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/calendario', builder: (_, _) => const CalendarScreen()),
           ]),
-          _branch('/asistencias', 'Asistencias'),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/asistencias',
+              builder: (_, _) => const AttendanceScreen(),
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/admin',
@@ -118,12 +123,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-StatefulShellBranch _branch(String path, String title) => StatefulShellBranch(
-      routes: [
-        GoRoute(path: path, builder: (context, state) => _Placeholder(title)),
-      ],
-    );
 
 class _Shell extends ConsumerWidget {
   const _Shell({required this.shell});
@@ -158,32 +157,6 @@ class _Shell extends ConsumerWidget {
           initialLocation: branchIdx[i] == shell.currentIndex,
         ),
       ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        NavyHeader(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

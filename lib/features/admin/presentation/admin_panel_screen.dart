@@ -9,7 +9,7 @@ import '../../../core/widgets/pills.dart';
 import '../../announcements/presentation/announcement_form_sheet.dart';
 
 /// Panel de gestión del administrador.
-/// Fases 4-5: misas y avisos. KPIs y asistencias se suman en las fases 7 y 8.
+/// Misas, avisos y asistencias. Los KPIs se suman en la fase 8.
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
 
@@ -64,6 +64,13 @@ class AdminPanelScreen extends StatelessWidget {
                 title: 'Noticias y avisos',
                 subtitle: 'Publicar, editar y fijar comunicados',
                 onTap: () => context.push('/admin/avisos'),
+              ),
+              const SizedBox(height: 10),
+              _ManageTile(
+                icon: LucideIcons.users,
+                title: 'Asistencias de acólitos',
+                subtitle: 'Registros y correcciones por misa',
+                onTap: () => context.go('/asistencias'),
               ),
               const SizedBox(height: 10),
               _ManageTile(
