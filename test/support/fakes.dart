@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:acolitos_app/core/errors/failure.dart';
 import 'package:acolitos_app/core/utils/lima_time.dart';
+import 'package:acolitos_app/features/admin/domain/admin_models.dart';
+import 'package:acolitos_app/features/admin/presentation/admin_providers.dart';
 import 'package:acolitos_app/features/announcements/domain/announcement.dart';
 import 'package:acolitos_app/features/announcements/presentation/announcement_providers.dart';
 import 'package:acolitos_app/features/attendance/domain/attendance_history.dart';
@@ -10,9 +13,12 @@ import 'package:acolitos_app/features/attendance/presentation/attendance_provide
 import 'package:acolitos_app/features/auth/presentation/auth_providers.dart';
 import 'package:acolitos_app/features/masses/domain/mass.dart';
 import 'package:acolitos_app/features/masses/presentation/mass_providers.dart';
+import 'package:acolitos_app/features/auth/domain/profile.dart';
 import 'package:acolitos_app/features/personal_events/domain/personal_event.dart';
 import 'package:acolitos_app/features/personal_events/domain/reminder_scheduler.dart';
 import 'package:acolitos_app/features/personal_events/presentation/personal_event_providers.dart';
+import 'package:acolitos_app/features/profile/domain/profile_details.dart';
+import 'package:acolitos_app/features/profile/presentation/profile_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'fake_auth_repository.dart';
@@ -390,6 +396,107 @@ PersonalEvent testEvent(
       reminder: reminder,
     );
 
+class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository([this.current = ProfileDetails.empty]);
+
+  ProfileDetails current;
+  final calls = <String>[];
+  String? failWith;
+
+  @override
+  Future<ProfileDetails> details() async => current;
+
+  @override
+  Future<void> updateContact(ContactDraft draft) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('contact:${draft.phone}|${draft.address}');
+    current = ProfileDetails(
+      birthDate: current.birthDate,
+      phone: draft.phone.isEmpty ? null : draft.phone,
+      address: draft.address.isEmpty ? null : draft.address,
+    );
+  }
+
+  @override
+  Future<void> uploadAvatar(Uint8List bytes, {required String extension}) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('avatar:${bytes.length}:$extension');
+  }
+
+  @override
+  Future<String?> avatarUrl(String? path) async => null;
+}
+
+class FakeAdminRepository implements AdminRepository {
+  FakeAdminRepository({
+    this.kpisValue = AdminKpis.empty,
+    List<AcolyteRecord>? records,
+  }) : records = records ?? [];
+
+  AdminKpis kpisValue;
+  List<MonthlyPoint> monthly = const [];
+  List<AcolyteRecord> records;
+  DateTime? birth;
+  final calls = <String>[];
+  String? failWith;
+
+  @override
+  Future<AdminKpis> kpis() async => kpisValue;
+
+  @override
+  Future<List<MonthlyPoint>> groupMonthly({int months = 5}) async => monthly;
+
+  @override
+  Future<List<AcolyteRecord>> acolytes() async => List.of(records);
+
+  @override
+  Future<DateTime?> birthDate(String id) async => birth;
+
+  @override
+  Future<void> invite(AcolyteDraft d) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('invite:${d.email}:${d.firstNames}:${d.category.name}');
+  }
+
+  @override
+  Future<void> update(AcolyteRecord existing, AcolyteDraft d) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('update:${existing.id}:${d.firstNames}:${d.category.name}:'
+        '${d.isActive ? 'activo' : 'inactivo'}');
+    records = [
+      for (final r in records)
+        if (r.id == existing.id)
+          AcolyteRecord(
+            id: r.id,
+            firstNames: d.firstNames,
+            lastNames: d.lastNames,
+            category: d.category,
+            role: r.role,
+            joinedOn: d.joinedOn,
+            isActive: d.isActive,
+          )
+        else
+          r,
+    ];
+  }
+}
+
+AcolyteRecord testRecord(
+  String id,
+  String first, {
+  AcolyteCategory category = AcolyteCategory.menores,
+  bool active = true,
+}) =>
+    AcolyteRecord(
+      id: id,
+      firstNames: first,
+      lastNames: 'Quispe',
+      category: category,
+      role: AppRole.acolito,
+      joinedOn: DateTime.utc(2022, 3, 5),
+      isActive: active,
+    );
+
 /// Overrides listos para montar la app con datos de prueba.
 List<Override> appOverrides({
   required FakeAuthRepository auth,
@@ -398,6 +505,9 @@ List<Override> appOverrides({
   FakeAttendanceRepository? attendance,
   FakePersonalEventRepository? events,
   FakeReminderScheduler? reminders,
+  FakeProfileRepository? profileRepo,
+  FakeAdminRepository? admin,
+  Future<PickedImage?> Function()? picker,
 }) =>
     [
       authRepositoryProvider.overrideWithValue(auth),
@@ -410,4 +520,8 @@ List<Override> appOverrides({
           .overrideWithValue(events ?? FakePersonalEventRepository()),
       reminderSchedulerProvider
           .overrideWithValue(reminders ?? FakeReminderScheduler()),
+      profileRepositoryProvider
+          .overrideWithValue(profileRepo ?? FakeProfileRepository()),
+      adminRepositoryProvider.overrideWithValue(admin ?? FakeAdminRepository()),
+      if (picker != null) imagePickerProvider.overrideWithValue(picker),
     ];

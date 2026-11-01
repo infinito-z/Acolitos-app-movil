@@ -103,6 +103,8 @@ void main() {
       await tester.tap(find.text('Perfil'));
       await tester.pumpAndSettle();
       expect(find.text('Mateo Alonso Quispe Vargas'), findsOneWidget);
+      await tester.ensureVisible(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Cerrar sesión'));
       await tester.pumpAndSettle();
       expect(repo.calls, contains('signOut'));

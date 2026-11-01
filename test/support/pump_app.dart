@@ -2,6 +2,7 @@ import 'package:acolitos_app/app.dart';
 import 'package:acolitos_app/core/router/app_router.dart';
 import 'package:acolitos_app/core/widgets/app_toast.dart';
 import 'package:acolitos_app/features/auth/domain/profile.dart';
+import 'package:acolitos_app/features/profile/presentation/profile_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,10 @@ Future<TestApp> pumpApp(
   FakeAnnouncementRepository? announcements,
   FakePersonalEventRepository? events,
   FakeReminderScheduler? reminders,
+  FakeProfileRepository? profileRepo,
+  FakeAdminRepository? admin,
+  Future<PickedImage?> Function()? picker,
+  Profile? profile,
 }) async {
   tester.view.physicalSize = const Size(410 * 2, 1000 * 2);
   tester.view.devicePixelRatio = 2;
@@ -38,12 +43,18 @@ Future<TestApp> pumpApp(
 
   final container = ProviderContainer(
     overrides: appOverrides(
-      auth: FakeAuthRepository(session: true, profile: testProfile(role: role)),
+      auth: FakeAuthRepository(
+        session: true,
+        profile: profile ?? testProfile(role: role),
+      ),
       masses: masses,
       attendance: attendance,
       announcements: announcements,
       events: events,
       reminders: reminders,
+      profileRepo: profileRepo,
+      admin: admin,
+      picker: picker,
     ),
   );
   addTearDown(container.dispose);
