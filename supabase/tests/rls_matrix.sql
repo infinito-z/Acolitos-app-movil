@@ -48,6 +48,8 @@ begin
   insert into public.masses (starts_at, kind, title) values (now() - interval '10 days', 'dominical', 'M3 pasada') returning id into m3;
   insert into public.masses (starts_at, kind, title) values (now(), 'semana', 'M4 solo B') returning id into m4;
   insert into public.mass_assignments (mass_id, acolyte_id) values (m1, b), (m1, c), (m2, b), (m3, b), (m4, b);
+  -- notify_mass_changed solo avisa a quienes ya estaban asignados antes de la transacción.
+  update public.mass_assignments set created_at = now() - interval '1 hour';
 
   -- ===== Acólito B =====
   perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
@@ -156,8 +158,9 @@ begin
   -- Efectos de triggers (se leen como postgres)
   res := res || jsonb_build_array(jsonb_build_object('t', 'notifica a B al editar M2 asignada',
     'ok', exists (select 1 from public.notifications where recipient_id = b and type = 'mass_updated' and mass_id = m2)));
-  res := res || jsonb_build_array(jsonb_build_object('t', 'aviso nuevo notifica a los 4 activos',
-    'ok', (select count(*) = 4 from public.notifications where announcement_id = id1)));
+  res := res || jsonb_build_array(jsonb_build_object('t', 'aviso nuevo notifica a todos los activos',
+    'ok', (select count(*) = (select count(*) from public.profiles where is_active)
+                from public.notifications where announcement_id = id1)));
 
   delete from public.masses where id = m1;
   res := res || jsonb_build_array(jsonb_build_object('t', 'borrar misa borra su asistencia (cascade)',
