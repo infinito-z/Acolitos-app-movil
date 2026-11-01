@@ -1,4 +1,4 @@
-# acolitos_app
+# Acólitos San Juan Macías
 
 A new Flutter project.
 

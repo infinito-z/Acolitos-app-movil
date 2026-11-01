@@ -47,3 +47,5 @@ app.*.map.json
 # Secretos locales
 env/*.json
 !env/*.example
+.env
+
