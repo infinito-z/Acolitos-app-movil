@@ -1,0 +1,3 @@
+tags:
+  golden:
+    # Los PNG se generan en Windows; el render en Linux difiere. CI los omite.
