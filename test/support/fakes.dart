@@ -4,6 +4,7 @@ import 'package:acolitos_app/core/errors/failure.dart';
 import 'package:acolitos_app/core/utils/lima_time.dart';
 import 'package:acolitos_app/features/announcements/domain/announcement.dart';
 import 'package:acolitos_app/features/announcements/presentation/announcement_providers.dart';
+import 'package:acolitos_app/features/attendance/domain/attendance_history.dart';
 import 'package:acolitos_app/features/attendance/domain/attendance_stats.dart';
 import 'package:acolitos_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:acolitos_app/features/auth/presentation/auth_providers.dart';
@@ -246,6 +247,43 @@ class FakeAttendanceRepository implements AttendanceRepository {
     if (failWith != null) throw AppFailure(failWith!);
     calls.add('clear:$massId');
     masses?.setStatus(massId, null);
+  }
+
+  List<MonthlyPoint> monthly = const [];
+
+  /// Roster por misa; `setForAcolyte` lo modifica en memoria.
+  final rosters = <String, List<RosterRow>>{};
+
+  @override
+  Future<List<MonthlyPoint>> myMonthly({int months = 5}) async => monthly;
+
+  @override
+  Future<List<RosterRow>> roster(String massId) async =>
+      List.of(rosters[massId] ?? const []);
+
+  @override
+  Future<void> setForAcolyte(
+    String massId,
+    String acolyteId,
+    AttendanceStatus? status,
+  ) async {
+    if (failWith != null) throw AppFailure(failWith!);
+    calls.add('set:$massId:$acolyteId:${status?.db ?? 'pendiente'}');
+    final list = rosters[massId] ?? const <RosterRow>[];
+    rosters[massId] = [
+      for (final r in list)
+        if (r.acolyteId == acolyteId)
+          RosterRow(
+            acolyteId: r.acolyteId,
+            firstNames: r.firstNames,
+            lastNames: r.lastNames,
+            category: r.category,
+            status: status,
+            yearlyPct: r.yearlyPct,
+          )
+        else
+          r,
+    ];
   }
 }
 
