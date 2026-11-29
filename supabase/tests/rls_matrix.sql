@@ -127,7 +127,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', a, 'role', 'authenticated')::text, true);
   set local role authenticated;
   res := res || jsonb_build_array(jsonb_build_object('t', 'A ve asistencias de otros') ||
-    public.zz_try('select 1 from public.attendance', null, 1));
+    public.zz_try(format('select 1 from public.attendance where acolyte_id in (%L, %L)', b, c), null, 1));
   res := res || jsonb_build_array(jsonb_build_object('t', 'A NO ve eventos personales de B') ||
     public.zz_try('select 1 from public.personal_events', null, 0));
   res := res || jsonb_build_array(jsonb_build_object('t', 'A no puede quitarse su rol') ||
