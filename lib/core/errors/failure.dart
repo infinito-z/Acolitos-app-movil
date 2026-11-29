@@ -52,7 +52,8 @@ AppFailure mapError(Object error) {
     if (error.code == '23505') {
       return const AppFailure('Ese registro ya existe.');
     }
-    return const AppFailure('No se pudo guardar. Inténtalo de nuevo.');
+    // Puede ser una lectura o una escritura: mensaje neutro.
+    return const AppFailure('No se pudo completar la acción. Inténtalo de nuevo.');
   }
 
   if (error is SocketException || error is TimeoutException) {

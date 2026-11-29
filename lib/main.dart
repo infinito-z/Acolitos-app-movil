@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'core/errors/retry_policy.dart';
 import 'features/personal_events/data/local_notifications_scheduler.dart';
 import 'features/personal_events/presentation/personal_event_providers.dart';
 
@@ -27,6 +28,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      retry: appRetry,
       overrides: [reminderSchedulerProvider.overrideWithValue(reminders)],
       child: const AcolitosApp(),
     ),

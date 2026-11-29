@@ -63,6 +63,15 @@ void main() {
       );
     });
 
+    test('otros errores de PostgREST: mensaje neutro (lectura o escritura)', () {
+      final e = mapError(const PostgrestException(
+        message: 'Could not embed because more than one relationship was found',
+        code: 'PGRST201',
+      ));
+      expect(e.message, 'No se pudo completar la acción. Inténtalo de nuevo.');
+      expect(e.message, isNot(contains('guardar')));
+    });
+
     test('desconocido no filtra detalles internos', () {
       expect(mapError(StateError('secreto interno')).message,
           'Ocurrió un error inesperado.');
