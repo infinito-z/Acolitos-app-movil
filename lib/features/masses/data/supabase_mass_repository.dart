@@ -66,9 +66,11 @@ class SupabaseMassRepository implements MassRepository {
   @override
   Future<List<AcolyteSummary>> crew(String massId) async {
     try {
+      // mass_assignments tiene dos FK a profiles (acolyte_id y assigned_by):
+      // hay que nombrar la relación o PostgREST responde PGRST201 (ambigua).
       final rows = await _client
           .from('mass_assignments')
-          .select('profiles(id,first_names,last_names)')
+          .select('profiles!mass_assignments_acolyte_id_fkey(id,first_names,last_names)')
           .eq('mass_id', massId);
       final list = [
         for (final r in rows)
