@@ -32,6 +32,7 @@ class Mass {
     required this.title,
     required this.location,
     this.notes,
+    this.isDraft = false,
   });
 
   final String id;
@@ -43,6 +44,9 @@ class Mass {
   final String location;
   final String? notes;
 
+  /// Borrador del horario semanal: solo lo ve el admin, aún sin notificar.
+  final bool isDraft;
+
   factory Mass.fromJson(Map<String, dynamic> j) => Mass(
         id: j['id'] as String,
         startsAt: DateTime.parse(j['starts_at'] as String).toUtc(),
@@ -50,6 +54,7 @@ class Mass {
         title: j['title'] as String,
         location: j['location'] as String,
         notes: j['notes'] as String?,
+        isDraft: j['is_draft'] as bool? ?? false,
       );
 }
 

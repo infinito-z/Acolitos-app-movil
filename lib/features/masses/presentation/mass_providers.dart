@@ -43,11 +43,12 @@ final massEntriesProvider = Provider<AsyncValue<List<MassEntry>>>((ref) {
   );
 });
 
-/// Misas desde el inicio de hoy (Lima).
+/// Misas publicadas desde el inicio de hoy (Lima).
 final upcomingMassesProvider = Provider<AsyncValue<List<MassEntry>>>((ref) {
   final from = startOfTodayLimaUtc();
   return ref.watch(massEntriesProvider).whenData(
-        (all) => all.where((e) => !e.mass.startsAt.isBefore(from)).toList(),
+        // Los borradores (solo los ve el admin) no son "próximas misas" todavía.
+        (all) => all.where((e) => !e.mass.isDraft && !e.mass.startsAt.isBefore(from)).toList(),
       );
 });
 

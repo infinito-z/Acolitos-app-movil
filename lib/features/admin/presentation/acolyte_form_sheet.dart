@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/errors/failure.dart';
@@ -7,6 +8,7 @@ import '../../../core/utils/date_fmt.dart';
 import '../../../core/utils/lima_time.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/form_widgets.dart';
 import '../../auth/domain/profile.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -221,6 +223,22 @@ class _AcolyteSheetState extends ConsumerState<AcolyteSheet> {
               if (d != null) setState(() => _birth = d);
             },
           ),
+          if (!_inviting) ...[
+            const SizedBox(height: 12),
+            OutlineButton(
+              'Disponibilidad',
+              icon: LucideIcons.calendarCheck,
+              onPressed: () {
+                final a = widget.existing!;
+                final router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                router.push(
+                  '/admin/acolitos/${a.id}/disponibilidad',
+                  extra: a.fullName,
+                );
+              },
+            ),
+          ],
           if (canToggle) ...[
             const SizedBox(height: 12),
             PinSwitch(

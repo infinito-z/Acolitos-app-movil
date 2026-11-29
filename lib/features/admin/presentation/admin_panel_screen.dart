@@ -125,6 +125,13 @@ class AdminPanelScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               _ManageTile(
+                icon: LucideIcons.calendarRange,
+                title: 'Horario semanal',
+                subtitle: 'Armar la semana según la disponibilidad',
+                onTap: () => context.push('/admin/semana'),
+              ),
+              const SizedBox(height: 10),
+              _ManageTile(
                 icon: LucideIcons.calendar,
                 title: 'Gestión de misas',
                 subtitle: 'Programar, editar y asignar acólitos',

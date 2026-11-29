@@ -233,6 +233,8 @@ void main() {
     await pumpApp(tester, reminders: reminders);
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(reminders.cancelAllCalls, greaterThanOrEqualTo(1));

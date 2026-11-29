@@ -94,6 +94,12 @@ class ProfileScreen extends ConsumerWidget {
                 onPressed: () => showEditContactSheet(context, current: details),
               ),
               const SizedBox(height: 8),
+              OutlineButton(
+                'Mi disponibilidad',
+                icon: LucideIcons.calendarCheck,
+                onPressed: () => context.push('/disponibilidad'),
+              ),
+              const SizedBox(height: 8),
               const Text(
                 'Nombre, fechas y grupo los modifica el administrador.',
                 textAlign: TextAlign.center,

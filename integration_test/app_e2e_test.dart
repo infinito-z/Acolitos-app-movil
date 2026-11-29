@@ -7,6 +7,7 @@ import 'package:acolitos_app/app.dart';
 import 'package:acolitos_app/core/config/env.dart';
 import 'package:acolitos_app/core/errors/retry_policy.dart';
 import 'package:acolitos_app/features/personal_events/presentation/personal_event_providers.dart';
+import 'package:acolitos_app/features/schedule/presentation/availability_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -207,6 +208,69 @@ void main() {
     stepLog.forEach(debugPrint);
     expect(failures, isEmpty, reason: failures.join('\n'));
   }, timeout: const Timeout(Duration(minutes: 10)));
+
+  testWidgets('horario semanal: disponibilidad, borrador, mínimo un acólito y publicación',
+      (t) async {
+    await startApp(t);
+
+    Future<void> openPlanner() async {
+      await goTab(t, 'Admin');
+      await tap(t, find.text('Horario semanal'));
+      await expectSoon(t, find.textContaining('Generar borrador'), 'botón Generar borrador');
+    }
+
+    await step(t, 'sin la disponibilidad de Juan, no se puede publicar', () async {
+      await login(t, adminEmail, password);
+      await openPlanner();
+      await shot(t, 'semana_vacia');
+      await tap(t, find.textContaining('Generar borrador'));
+      await expectSoon(t, find.textContaining('Publicar semana'), 'borrador generado');
+      await expectSoon(t, find.textContaining('Sin acólitos'), 'misas sin acólitos marcadas');
+      await shot(t, 'semana_borrador_incompleto');
+      await tap(t, find.textContaining('Publicar semana'));
+      await expectSoon(t, find.textContaining('Cada misa necesita al menos un acólito'),
+          'publicación rechazada por la regla del mínimo');
+      await shot(t, 'semana_rechazada');
+    });
+    await step(t, 'el admin descarta el borrador', () async {
+      await tap(t, find.text('Descartar borrador'));
+      await tap(t, find.text('Descartar').last);
+      await expectSoon(t, find.textContaining('Generar borrador'), 'semana otra vez vacía');
+      check(find.textContaining('Publicar semana').evaluate().isEmpty, 'sin borradores');
+      await logout(t);
+    });
+    await step(t, 'Juan marca su disponibilidad desde su perfil', () async {
+      await login(t, juanEmail, password);
+      await goTab(t, 'Perfil');
+      await tap(t, find.text('Mi disponibilidad'));
+      await expectSoon(t, find.text('Aún no marcaste horarios.'), 'pantalla de disponibilidad');
+      Finder chip(String label) =>
+          find.byWidgetPredicate((w) => w is SlotChip && w.slot.label == label);
+      await tap(t, chip('Lunes 19:00'), why: 'Lunes 19:00');
+      await tap(t, chip('Domingo 08:00'), why: 'Domingo 08:00');
+      await expectSoon(t, find.text('Marcaste 2 horarios.'), 'contador de horarios');
+      await shot(t, 'disponibilidad');
+      await settle(t, 1000); // se guarda en segundo plano
+      await systemBack(t);
+      await logout(t);
+    });
+    await step(t, 'con su disponibilidad, el borrador cubre todo y se publica', () async {
+      await login(t, adminEmail, password);
+      await openPlanner();
+      await tap(t, find.textContaining('Generar borrador'));
+      await expectSoon(t, find.textContaining('Publicar semana'), 'borrador generado');
+      check(find.textContaining('Sin acólitos').evaluate().isEmpty, 'todas las misas con acólito');
+      await expectSoon(t, find.textContaining('Juan Pérez'), 'Juan asignado');
+      await shot(t, 'semana_borrador_completo');
+      await tap(t, find.textContaining('Publicar semana'));
+      await expectSoon(t, find.textContaining('Semana publicada'), 'semana publicada');
+      check(find.textContaining('Publicar semana').evaluate().isEmpty, 'ya no hay borradores');
+      await shot(t, 'semana_publicada');
+      await logout(t);
+    });
+
+    expect(failures, isEmpty, reason: failures.join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 8)));
 
   testWidgets('invitación: código → contraseña → inicio → la sesión persiste', (t) async {
     await startApp(t);

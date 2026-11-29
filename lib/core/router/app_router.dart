@@ -22,6 +22,8 @@ import '../../features/masses/presentation/mass_detail_screen.dart';
 import '../../features/notifications/presentation/notification_bell.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/schedule/presentation/availability_screen.dart';
+import '../../features/schedule/presentation/week_planner_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/widget_gallery.dart';
 
@@ -89,6 +91,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => MassDetailScreen(massId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/disponibilidad',
+        builder: (_, _) => const AvailabilityScreen(),
+      ),
+      GoRoute(
         path: '/notificaciones',
         builder: (_, _) => const NotificationsScreen(),
       ),
@@ -124,6 +130,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: 'acolitos',
                   builder: (_, _) => const ManageAcolytesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id/disponibilidad',
+                      builder: (_, state) => AvailabilityScreen(
+                        acolyteId: state.pathParameters['id'],
+                        acolyteName: state.extra as String?,
+                      ),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'semana',
+                  builder: (_, _) => const WeekPlannerScreen(),
                 ),
                 GoRoute(
                   path: 'avisos',

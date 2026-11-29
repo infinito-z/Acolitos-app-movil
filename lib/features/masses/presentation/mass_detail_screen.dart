@@ -19,6 +19,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../attendance/domain/attendance_window.dart';
 import '../../attendance/presentation/attendance_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../liturgy/liturgical_ui.dart';
 import '../domain/mass.dart';
 import 'attendance_ui.dart';
 import 'mass_form_sheet.dart';
@@ -79,7 +80,15 @@ class _Body extends ConsumerWidget {
             children: [
               BackPill(onPressed: onBack),
               const SizedBox(height: 18),
-              const TagPill('MISA OFICIAL', bg: AppColors.gold, fg: AppColors.navy),
+              Row(
+                children: [
+                  const TagPill('MISA OFICIAL', bg: AppColors.gold, fg: AppColors.navy),
+                  if (m.isDraft) ...[
+                    const SizedBox(width: 6),
+                    const TagPill('BORRADOR', bg: AppColors.pendingBg, fg: AppColors.pendingFg),
+                  ],
+                ],
+              ),
               const SizedBox(height: 10),
               Text(
                 m.title,
@@ -94,6 +103,8 @@ class _Body extends ConsumerWidget {
                 '${dayLong(m.startsAt)} de ${toLima(m.startsAt).year}',
                 style: const TextStyle(color: AppColors.onNavy, fontSize: 14),
               ),
+              const SizedBox(height: 4),
+              LiturgicalLine(instant: m.startsAt, color: AppColors.goldKicker),
             ],
           ),
         ),

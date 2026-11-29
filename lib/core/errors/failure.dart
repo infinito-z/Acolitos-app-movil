@@ -52,6 +52,10 @@ AppFailure mapError(Object error) {
     if (error.code == '23505') {
       return const AppFailure('Ese registro ya existe.');
     }
+    // RAISE EXCEPTION de nuestras funciones SQL: el mensaje ya es para el usuario.
+    if (error.code == 'P0001' && error.message.trim().isNotEmpty) {
+      return AppFailure(error.message);
+    }
     // Puede ser una lectura o una escritura: mensaje neutro.
     return const AppFailure('No se pudo completar la acción. Inténtalo de nuevo.');
   }

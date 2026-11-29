@@ -15,6 +15,7 @@ calendario de misas, avisos, asistencias, calendario personal, perfil y panel de
 lib/
   core/        tema, router, widgets compartidos, utilidades (hora de Lima), errores
   features/    auth · masses · announcements · attendance · personal_events
+               schedule (horario semanal y disponibilidad) · liturgy (calendario litúrgico)
                profile · admin · notifications   (domain / data / presentation)
 supabase/
   migrations/  esquema, RLS, RPC, storage, realtime (aplicar en orden)
@@ -51,6 +52,7 @@ SQL editor:
 
 - `supabase/tests/rls_matrix.sql`: roles, RLS, ventana de asistencia, storage, notificaciones.
 - `supabase/tests/admin_save_mass.sql`: guardado transaccional de misas y sus notificaciones.
+- `supabase/tests/weekly_schedule.sql`: disponibilidad, borradores, mínimo un acólito al publicar y descarte.
 
 ### Pruebas E2E (app real + Supabase local)
 
@@ -60,6 +62,8 @@ con las migraciones del repo:
 - **Admin**: programa una misa y asigna acólitos, publica un aviso fijado y corrige una asistencia.
 - **Acólito**: ve el aviso y las notificaciones, crea un evento personal con recordatorio, registra su
   asistencia (no puede en una misa futura) y edita su contacto.
+- **Horario semanal**: sin disponibilidad suficiente no se puede publicar; el acólito marca sus horarios,
+  el admin genera el borrador y lo publica.
 - **Invitación**: canjea el código, crea la contraseña y la sesión se mantiene al reabrir la app.
 
 Requisitos: Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development) 3.x, `psql` y
@@ -80,6 +84,25 @@ hacer falta una configuración de red de depuración para llegar a `http://10.0.
 ```bash
 E2E_DEVICE=emulator-5554 E2E_API_HOST=10.0.2.2 scripts/e2e/run.sh
 ```
+
+## Horario semanal
+
+1. **Horario base** (Admin → Horario semanal → Horario base): de lunes a sábado 19:00 y los domingos
+   08:00, 10:00, 12:00, 18:00 y 19:30. El admin puede agregar o quitar horarios.
+2. **Disponibilidad**: cada acólito marca en *Perfil → Mi disponibilidad* los horarios exactos en los que
+   puede. El admin también puede editarla desde la ficha del acólito (*Acólitos → Disponibilidad*).
+3. **Generar borrador**: por defecto, la semana que empieza el próximo lunes (las flechas cambian de
+   semana). Cada acólito queda en una de las misas que marcó ese día; primero se busca cubrir todas las
+   misas y, si no alcanzan los acólitos, alguien que la marcó cubre más de una. Sin máximo.
+4. **Revisar**: cada misa se abre y se edita como siempre (asignar o quitar acólitos). Mientras es
+   borrador los acólitos no la ven y nadie recibe notificaciones.
+5. **Publicar**: solo si todas las misas tienen al menos un acólito; si no, se indica cuáles faltan.
+   Al publicar, cada asignado recibe "Nueva misa asignada". *Descartar borrador* borra solo los borradores.
+
+Cada día muestra su nombre litúrgico (`lib/features/liturgy/liturgical_calendar.dart`): domingos y
+tiempos, solemnidades y fiestas, incluidas Santa Rosa de Lima, San Martín de Porres y San Juan Macías
+(patrono de la parroquia). Las memorias del santoral no se incluyen. La Ascensión y Corpus Christi se
+celebran en domingo (constantes `ascensionOnSunday` y `corpusChristiOnSunday`).
 
 ## Base de datos y funciones
 

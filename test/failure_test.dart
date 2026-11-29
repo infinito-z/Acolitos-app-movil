@@ -72,6 +72,11 @@ void main() {
       expect(e.message, isNot(contains('guardar')));
     });
 
+    test('mensajes de nuestras funciones SQL (P0001) llegan tal cual', () {
+      const msg = 'Cada misa necesita al menos un acólito. Falta en: 06/12 08:00.';
+      expect(mapError(const PostgrestException(message: msg, code: 'P0001')).message, msg);
+    });
+
     test('desconocido no filtra detalles internos', () {
       expect(mapError(StateError('secreto interno')).message,
           'Ocurrió un error inesperado.');

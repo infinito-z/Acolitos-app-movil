@@ -12,8 +12,10 @@ import '../../../core/widgets/badges.dart';
 import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/info_widgets.dart';
 import '../../../core/widgets/navy_header.dart';
+import '../../../core/widgets/pills.dart';
 import '../../../core/widgets/segmented_pill.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../liturgy/liturgical_ui.dart';
 import '../../personal_events/domain/personal_event.dart';
 import '../../personal_events/presentation/event_form_sheet.dart';
 import '../../personal_events/presentation/personal_event_providers.dart';
@@ -99,9 +101,19 @@ class CalendarScreen extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      dayLong(fromLimaDate(cal.selected)),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          dayLong(fromLimaDate(cal.selected)),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        LiturgicalLine(
+                          instant: fromLimaDate(cal.selected),
+                          color: AppColors.textSoft,
+                        ),
+                      ],
                     ),
                   ),
                   if (cal.personal)
@@ -491,6 +503,13 @@ class _MassTile extends StatelessWidget {
                           fontSize: 13,
                         ),
                       ),
+                      if (e.mass.isDraft) ...[
+                        const SizedBox(height: 7),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: TagPill('Borrador', bg: AppColors.pendingBg, fg: AppColors.pendingFg),
+                        ),
+                      ],
                       if (e.assigned) ...[
                         const SizedBox(height: 7),
                         Align(

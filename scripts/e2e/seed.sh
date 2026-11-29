@@ -38,6 +38,9 @@ echo "→ Limpiando datos E2E anteriores"
 sql <<SQL
 delete from public.announcements where title like '%E2E%';
 delete from public.masses where title like 'E2E%' or title like '%E2E%';
+-- Semanas generadas por el planificador en corridas anteriores.
+delete from public.masses m using auth.users u
+  where m.created_by = u.id and u.email like '%@$DOMAIN';
 delete from auth.users where email like '%@$DOMAIN';
 SQL
 
@@ -78,6 +81,14 @@ where u.email in ('juan@$DOMAIN', 'maria@$DOMAIN');
 insert into public.attendance (mass_id, acolyte_id, status)
 select m.id, u.id, 'asistio' from public.masses m, auth.users u
 where m.title = 'E2E · Misa dominical (hace 12 días)' and u.email = 'juan@$DOMAIN';
+
+-- María puede en todos los horarios base salvo lunes 19:00 y domingo 08:00:
+-- esos dos solo se cubren cuando Juan marca su disponibilidad en el test.
+insert into public.acolyte_availability (acolyte_id, slot_id)
+select u.id, s.id from auth.users u, public.mass_slots s
+where u.email = 'maria@$DOMAIN'
+  and not (s.weekday = 1 and s.starts_at = '19:00')
+  and not (s.weekday = 7 and s.starts_at = '08:00');
 
 -- Las asignaciones sembradas no deben aparecer como notificaciones nuevas.
 delete from public.notifications n using auth.users u
