@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/auth_providers.dart';
+import 'features/masses/presentation/mass_providers.dart';
 import 'features/personal_events/presentation/personal_event_providers.dart';
 
 class AcolitosApp extends ConsumerWidget {
@@ -18,6 +19,13 @@ class AcolitosApp extends ConsumerWidget {
         ref.read(reminderSchedulerProvider).cancelAll();
       }
     });
+    // La cadena de misas es un diamante (misas → mis asignaciones → entradas).
+    // Si nadie la escucha mientras cambia la sesión, Riverpod la reconstruye
+    // de forma perezosa dentro del build de la primera pantalla que la lee y
+    // falla con "setState() called during build". Escucharla aquí hace que se
+    // actualice en el ciclo normal del scheduler (con sesión cerrada no hace
+    // consultas: los providers devuelven vacío).
+    ref.listen(massEntriesProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Acólitos San Juan Macías',
       debugShowCheckedModeBanner: false,
