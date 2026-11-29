@@ -11,6 +11,9 @@ Future<T?> showSheetRoute<T>(BuildContext context, WidgetBuilder builder) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    // Por encima de la barra de pestañas: sin esto la hoja queda dentro de la
+    // rama del shell, la barra no se oscurece y se puede cambiar de pestaña.
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x8C0B1633),
     builder: builder,
@@ -134,6 +137,7 @@ class _AppBottomSheetState extends State<AppBottomSheet> {
               Row(
                 children: [
                   Expanded(
+                    flex: 10,
                     child: _SheetButton(
                       label: 'Cancelar',
                       fg: AppColors.textSoft,
