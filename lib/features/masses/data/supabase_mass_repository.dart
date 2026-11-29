@@ -6,6 +6,10 @@ import '../domain/mass.dart';
 /// Cuánto hacia atrás se cargan las misas (calendario, historial reciente).
 const massHistoryWindow = Duration(days: 400);
 
+/// Máximo de misas que se sincronizan (las más recientes por fecha). Con unas
+/// 11 misas por semana cubre más de un año de historial más las futuras.
+const massStreamLimit = 1000;
+
 class SupabaseMassRepository implements MassRepository {
   SupabaseMassRepository(this._client);
 
@@ -13,13 +17,23 @@ class SupabaseMassRepository implements MassRepository {
 
   @override
   Stream<List<Mass>> watchMasses() {
-    final from = DateTime.now().toUtc().subtract(massHistoryWindow);
+    // Sin filtro en la suscripción: Supabase Realtime no envía los DELETE a
+    // suscripciones filtradas, y una misa eliminada (o un borrador descartado)
+    // seguía en pantalla hasta reiniciar la app. Se piden las más recientes
+    // por fecha (incluye todas las futuras) y la ventana se aplica aquí.
+    // Orden descendente, como antes (es el valor por defecto de `order`).
     return _client
         .from('masses')
         .stream(primaryKey: ['id'])
-        .gte('starts_at', from.toIso8601String())
-        .order('starts_at')
-        .map((rows) => rows.map(Mass.fromJson).toList());
+        .order('starts_at', ascending: false)
+        .limit(massStreamLimit)
+        .map((rows) {
+      final from = DateTime.now().toUtc().subtract(massHistoryWindow);
+      return [
+        for (final r in rows)
+          if (!DateTime.parse(r['starts_at'] as String).isBefore(from)) Mass.fromJson(r),
+      ];
+    });
   }
 
   @override
