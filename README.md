@@ -25,7 +25,7 @@ test/          unit, widget y golden tests
 
 ## Puesta en marcha
 
-Requisitos: Flutter estable (3.38.x), JDK 17 para Android.
+Requisitos: Flutter estable 3.41.x (Dart ≥ 3.11.5, lo exige `pubspec.yaml`), JDK 17 para Android.
 
 ```bash
 cp env/dev.json.example env/dev.json   # completa URL y clave publishable
@@ -51,6 +51,35 @@ SQL editor:
 
 - `supabase/tests/rls_matrix.sql`: roles, RLS, ventana de asistencia, storage, notificaciones.
 - `supabase/tests/admin_save_mass.sql`: guardado transaccional de misas y sus notificaciones.
+
+### Pruebas E2E (app real + Supabase local)
+
+`integration_test/app_e2e_test.dart` maneja la app como un usuario, contra un Supabase local
+con las migraciones del repo:
+
+- **Admin**: programa una misa y asigna acólitos, publica un aviso fijado y corrige una asistencia.
+- **Acólito**: ve el aviso y las notificaciones, crea un evento personal con recordatorio, registra su
+  asistencia (no puede en una misa futura) y edita su contacto.
+- **Invitación**: canjea el código, crea la contraseña y la sesión se mantiene al reabrir la app.
+
+Requisitos: Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development) 3.x, `psql` y
+`python3`. En escritorio Linux, además, `clang cmake ninja-build pkg-config libgtk-3-dev xvfb`.
+
+```bash
+supabase start          # usa supabase/config.jsonc (solo invitaciones, plantillas con código)
+scripts/e2e/run.sh      # siembra datos (scripts/e2e/seed.sh) y ejecuta el test en escritorio Linux
+```
+
+Es lo que corre el job `e2e` del CI, que sube una captura por paso como artefacto (`e2e-capturas`).
+`seed.sh` solo acepta un Supabase local y solo toca usuarios `@acolitos-e2e.pe` y filas con "E2E"
+en el título. Con `E2E_SHOTS_DIR=/ruta` se guardan capturas también en local.
+
+En el **emulador de Android** (sin verificar: el manifiesto bloquea HTTP en claro, así que puede
+hacer falta una configuración de red de depuración para llegar a `http://10.0.2.2`):
+
+```bash
+E2E_DEVICE=emulator-5554 E2E_API_HOST=10.0.2.2 scripts/e2e/run.sh
+```
 
 ## Base de datos y funciones
 

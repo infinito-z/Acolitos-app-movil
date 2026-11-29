@@ -16,7 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.38.5
+          flutter-version: 3.41.9
           cache: true
       - run: flutter pub get
       - run: flutter analyze
@@ -31,3 +31,36 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno test supabase/functions/admin-users/validate_test.ts
+
+  # App real (escritorio Linux) contra Supabase local con las migraciones del repo.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0 # supabase/config.jsonc usa el formato del CLI 3.x
+      - name: Dependencias de escritorio Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev xvfb
+      - name: Supabase local
+        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
+      - run: flutter pub get
+      - name: E2E
+        env:
+          E2E_SHOTS_DIR: ${{ runner.temp }}/e2e-shots
+        run: scripts/e2e/run.sh
+      - name: Capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-capturas
+          path: ${{ runner.temp }}/e2e-shots
+          if-no-files-found: ignore
