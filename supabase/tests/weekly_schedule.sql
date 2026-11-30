@@ -139,5 +139,14 @@ begin
     'ok', n = 1 and not exists (select 1 from public.masses where title = 'Hoy borrador')
           and not exists (select 1 from public.notifications where type = 'mass_cancelled' and recipient_id = b)));
 
+  -- Ninguna función del esquema public es ejecutable por anon (ni vía PUBLIC).
+  res := res || jsonb_build_array(jsonb_build_object('t', 'anon no ejecuta ninguna función de public',
+    'got', (select string_agg(p.proname, ',') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and p.proname <> 'zz_try'
+              and has_function_privilege('anon', p.oid, 'execute')),
+    'ok', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and p.proname <> 'zz_try'
+              and has_function_privilege('anon', p.oid, 'execute'))));
+
   raise exception E'INFORME\nfallos: %\n%', jsonb_path_query_array(res, '$[*] ? (@.ok == false)'), jsonb_pretty(res);
 end $do$;

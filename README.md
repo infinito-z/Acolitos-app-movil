@@ -116,6 +116,16 @@ supabase functions deploy admin-users             # verify_jwt activado
 `admin-users` valida el JWT del llamador y exige rol administrador antes de usar `service_role`
 (que solo existe como secret de la función).
 
+> **Historial de migraciones en producción.** Producción registró las migraciones con versiones
+> distintas a los nombres de archivo (p. ej. `20261101145616_core_profiles` frente a
+> `20261101000001_core_profiles.sql`). Antes de usar `supabase db push`, compara con
+> `supabase migration list` y alinea el historial con `supabase migration repair`; si no,
+> intentará reaplicar las ya aplicadas. Las 0008 y 0009 se aplicaron el 30/11/2026.
+>
+> Cada función nueva necesita `revoke execute ... from public, anon` explícito: el
+> `alter default privileges` de la 0006 no quita el permiso que Postgres da a `PUBLIC`.
+> `supabase/tests/weekly_schedule.sql` lo comprueba.
+
 ### Primer administrador
 
 Las cuentas se crean por invitación, así que el primer admin se promueve desde el SQL editor
