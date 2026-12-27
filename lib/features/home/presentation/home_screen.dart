@@ -17,6 +17,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../announcements/domain/announcement.dart';
 import '../../announcements/presentation/announcement_providers.dart';
 import '../../announcements/presentation/announcement_style.dart';
+import '../../app_update/presentation/update_banner.dart';
 import '../../attendance/domain/attendance_window.dart';
 import '../../attendance/presentation/attendance_providers.dart';
 import '../../auth/domain/profile.dart';
@@ -70,6 +71,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                     _MiniStats(stats: stats),
                   ],
+                  const UpdateBanner(),
                   ..._pinned(news),
                   const SizedBox(height: 24),
                   _Upcoming(masses: masses, isAdmin: isAdmin),
@@ -347,7 +349,7 @@ class _PinnedCard extends StatelessWidget {
                 Text(
                   dayShort(a.publishedAt),
                   style: const TextStyle(
-                    color: Color(0xFF6B5516),
+                    color: Color(0xFF404040),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -367,7 +369,7 @@ class _PinnedCard extends StatelessWidget {
             Text(
               a.body,
               style: const TextStyle(
-                color: Color(0xFF3D3A2C),
+                color: Color(0xFF2B2B2B),
                 fontSize: 14,
                 height: 1.45,
               ),
@@ -643,7 +645,7 @@ class _NewsCard extends StatelessWidget {
               Text(
                 a.body,
                 style: const TextStyle(
-                  color: Color(0xFF44506F),
+                  color: Color(0xFF4D4D4D),
                   fontSize: 14,
                   height: 1.5,
                 ),
