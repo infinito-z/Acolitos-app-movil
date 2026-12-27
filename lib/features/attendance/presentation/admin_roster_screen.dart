@@ -470,7 +470,7 @@ class _Option extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.control),
             side: BorderSide(
-              color: selected ? AppColors.gold : AppColors.border,
+              color: selected ? AppColors.navy : AppColors.border,
               width: 2,
             ),
           ),

@@ -88,7 +88,7 @@ class OptionChips extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadii.control),
                     border: Border.all(
                       color: options[i] == selected
-                          ? AppColors.gold
+                          ? AppColors.navy
                           : AppColors.border,
                       width: 2,
                     ),
@@ -123,7 +123,7 @@ class PinSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0xFFF6F7FB),
+        color: const Color(0xFFF6F6F6),
         borderRadius: BorderRadius.circular(AppRadii.control),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.control),
@@ -145,7 +145,7 @@ class PinSwitch extends StatelessWidget {
                   alignment:
                       value ? Alignment.centerRight : Alignment.centerLeft,
                   decoration: BoxDecoration(
-                    color: value ? AppColors.gold : const Color(0xFFC7CDE0),
+                    color: value ? AppColors.navy : const Color(0xFFC7C7C7),
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Container(

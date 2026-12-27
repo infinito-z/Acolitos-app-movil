@@ -42,7 +42,7 @@ class SegmentedPill extends StatelessWidget {
                       style: TextStyle(
                         color: i == selected
                             ? AppColors.navy
-                            : const Color(0xFFD5DBEE),
+                            : const Color(0xFFD9D9D9),
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),

@@ -7,6 +7,7 @@ abstract final class AppTheme {
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.navy,
+      dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       primary: AppColors.navy,
       secondary: AppColors.gold,
       surface: AppColors.surface,

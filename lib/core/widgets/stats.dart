@@ -154,7 +154,7 @@ class _Bar extends StatelessWidget {
         Container(
           height: math.max(8, d.percent * 0.5),
           decoration: BoxDecoration(
-            color: d.highlight ? AppColors.gold : const Color(0xFFD5DBEE),
+            color: d.highlight ? AppColors.navy : const Color(0xFFD9D9D9),
             borderRadius: BorderRadius.circular(10),
           ),
         ),

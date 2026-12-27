@@ -15,7 +15,7 @@ Future<T?> showSheetRoute<T>(BuildContext context, WidgetBuilder builder) {
     // rama del shell, la barra no se oscurece y se puede cambiar de pestaña.
     useRootNavigator: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x8C0B1633),
+    barrierColor: const Color(0x8C000000),
     builder: builder,
   );
 }

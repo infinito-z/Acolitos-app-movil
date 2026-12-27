@@ -13,7 +13,7 @@ extension AnnouncementCategoryStyle on AnnouncementCategory {
 
   Color get fg => switch (this) {
         AnnouncementCategory.urgente => AppColors.goldLight,
-        AnnouncementCategory.aviso => const Color(0xFF5A4812),
+        AnnouncementCategory.aviso => const Color(0xFF262626),
         AnnouncementCategory.noticia => AppColors.okFg,
       };
 }

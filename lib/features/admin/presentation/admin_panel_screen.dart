@@ -68,7 +68,7 @@ class AdminPanelScreen extends ConsumerWidget {
                       value: '${kpis.avgAttendance}%',
                       label: 'Asistencia promedio',
                       bg: AppColors.cream,
-                      subColor: const Color(0xFF5A4812),
+                      subColor: const Color(0xFF262626),
                     ),
                   ),
                 ],

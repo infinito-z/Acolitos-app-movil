@@ -169,12 +169,12 @@ class DashedAddButton extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(LucideIcons.plus, size: 18, color: Color(0xFF5A4812)),
+                  const Icon(LucideIcons.plus, size: 18, color: Color(0xFF262626)),
                   const SizedBox(width: 8),
                   Text(
                     label,
                     style: const TextStyle(
-                      color: Color(0xFF5A4812),
+                      color: Color(0xFF262626),
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),

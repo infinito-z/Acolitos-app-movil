@@ -31,7 +31,7 @@ class AppBottomNav extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.nav)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x1A12214A),
+            color: Color(0x1A000000),
             blurRadius: 20,
             offset: Offset(0, -6),
           ),
@@ -60,7 +60,7 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.navy : const Color(0xFF7D86A3);
+    final fg = selected ? AppColors.navy : const Color(0xFF8C8C8C);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(

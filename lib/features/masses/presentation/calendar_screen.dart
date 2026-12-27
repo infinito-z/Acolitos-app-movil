@@ -83,7 +83,7 @@ class CalendarScreen extends ConsumerWidget {
                     spacing: 16,
                     runSpacing: 6,
                     children: [
-                      const _LegendDot('Misa oficial', AppColors.gold),
+                      const _LegendDot('Misa oficial', AppColors.navy),
                       if (cal.personal)
                         const _LegendDot('Evento personal (privado)', AppColors.personal),
                     ],
@@ -371,7 +371,7 @@ class _DayCell extends StatelessWidget {
         ? Colors.white
         : cell.inMonth
             ? AppColors.navy
-            : const Color(0xFFB3BACB);
+            : const Color(0xFFB3B3B3);
     return Semantics(
       button: true,
       selected: selected,
@@ -386,7 +386,7 @@ class _DayCell extends StatelessWidget {
             color: selected ? AppColors.navy : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: isToday && !selected
-                ? Border.all(color: AppColors.gold, width: 2)
+                ? Border.all(color: AppColors.navy, width: 2)
                 : null,
           ),
           child: Column(
@@ -409,7 +409,7 @@ class _DayCell extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (hasMass)
-                      _Dot(selected ? AppColors.goldLight : AppColors.gold),
+                      _Dot(selected ? AppColors.goldLight : AppColors.navy),
                     if (hasMass && hasEvent) const SizedBox(width: 3),
                     if (hasEvent)
                       _Dot(selected ? const Color(0xFFAEB9FF) : AppColors.personal),

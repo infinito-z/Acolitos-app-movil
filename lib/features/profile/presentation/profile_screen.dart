@@ -230,7 +230,7 @@ class _StatsRow extends ConsumerWidget {
             value: '${s.pct}%',
             label: 'Asistencia',
             bg: AppColors.cream,
-            labelColor: const Color(0xFF5A4812),
+            labelColor: const Color(0xFF262626),
           ),
         ),
         const SizedBox(width: 10),
