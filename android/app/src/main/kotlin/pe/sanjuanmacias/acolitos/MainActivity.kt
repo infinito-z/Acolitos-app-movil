@@ -1,4 +1,4 @@
-package pe.santarosa.acolitos_app
+package pe.sanjuanmacias.acolitos
 
 import io.flutter.embedding.android.FlutterActivity
 

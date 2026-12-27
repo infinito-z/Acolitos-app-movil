@@ -26,7 +26,7 @@ class AppCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0F12214A),
+            color: Color(0x0F000000),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
