@@ -1,0 +1,101 @@
+name: Release Android
+
+# Se lanza al subir una etiqueta, p. ej.: git tag v1.0.1 && git push origin v1.0.1
+# La etiqueta debe coincidir con `version:` de pubspec.yaml (sin el +build).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # crear el release
+  actions: write    # lanzar pages.yml al terminar
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Leer versión de pubspec y validar etiqueta
+        id: meta
+        run: |
+          full=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
+          version=${full%%+*}
+          build=${full##*+}
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "La etiqueta ${GITHUB_REF_NAME} no coincide con pubspec (v$version)"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      # android/gradle.properties fija una ruta de JDK de Windows: aquí no existe.
+      - name: Quitar ruta de JDK de Windows
+        run: sed -i '/org.gradle.java.home/d' android/gradle.properties
+
+      - name: Firma de release
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "Falta el secret ANDROID_KEYSTORE_BASE64"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Configuración de producción
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p env
+          printf '{"SUPABASE_URL":"%s","SUPABASE_ANON_KEY":"%s"}' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > env/prod.json
+
+      - run: flutter pub get
+      - run: flutter build apk --release --dart-define-from-file=env/prod.json
+
+      - name: Nombre fijo del APK y manifiesto de versión
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/acolitos.apk
+          jq -n --arg version "$VERSION" --argjson build "$BUILD" \
+            --arg apkUrl "https://github.com/$REPO/releases/latest/download/acolitos.apk" \
+            '{version: $version, build: $build, apkUrl: $apkUrl, notes: ""}' > dist/version.json
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/acolitos.apk
+            dist/version.json
+          generate_release_notes: true
+
+      - name: Actualizar la página de descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

@@ -1,0 +1,47 @@
+name: Página de descarga
+
+# Publica site/ en GitHub Pages. Corre al cambiar la página en main y la lanza
+# release-android.yml al terminar cada release. Siempre se despliega desde main:
+# el entorno github-pages rechaza despliegues hechos desde etiquetas.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # version.json sale del último release; sin releases, la página muestra "Próximamente".
+      - name: Preparar sitio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site_out latest
+          cp -r site/. site_out/
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --pattern version.json --dir latest
+            jq -s '.[0] * .[1]' site/version.json latest/version.json > site_out/version.json
+          fi
+          cat site_out/version.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site_out
+      - id: deploy
+        uses: actions/deploy-pages@v4
