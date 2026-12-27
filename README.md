@@ -26,7 +26,7 @@ test/          unit, widget y golden tests
 
 ## Puesta en marcha
 
-Requisitos: Flutter estable 3.41.x (Dart ≥ 3.11.5, lo exige `pubspec.yaml`), JDK 17 para Android.
+Requisitos: Flutter estable 3.50.x (el `pubspec.lock` exige ≥ 3.47), JDK 17 para Android.
 
 ```bash
 cp env/dev.json.example env/dev.json   # completa URL y clave publishable
@@ -173,6 +173,12 @@ Pasos manuales en el panel de Supabase (no se pueden versionar):
 
 `android/gradle.properties` fija `org.gradle.java.home` a una ruta de Windows; ajústala (o muévela a
 `~/.gradle/gradle.properties`) si compilas en otra máquina.
+
+### Descarga e instalación para el grupo
+
+Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md): APK desde la página de descarga con aviso de
+actualización (Android) y TestFlight (iPhone, en pausa). Cambios por versión en
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ### iOS
 
