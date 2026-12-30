@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 La versión corresponde a `version:` de `pubspec.yaml`.
 
-## [1.0.0] - Sin publicar
+## [1.0.0] - 2026-12-29
 
 ### Añadido
 - Acceso con correo, invitaciones y recuperación de contraseña con códigos de un solo uso.
