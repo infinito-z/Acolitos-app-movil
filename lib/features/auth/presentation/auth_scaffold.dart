@@ -50,17 +50,21 @@ class AuthScaffold extends StatelessWidget {
                       ),
                     )
                   else
+                    // Borde blanco: sin él, los cuadrantes negros se pierden en la cabecera.
                     Container(
-                      width: 56,
-                      height: 56,
+                      width: 72,
+                      height: 72,
                       decoration: BoxDecoration(
-                        color: AppColors.gold,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Icon(
-                        LucideIcons.church,
-                        color: AppColors.navy,
-                        size: 28,
+                      padding: const EdgeInsets.all(2),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 18),
