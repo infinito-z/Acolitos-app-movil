@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 La versión corresponde a `version:` de `pubspec.yaml`.
 
+## [1.1.0] - 2026-12-30
+
+### Añadido
+- Logo de la app: ícono en el celular (adaptable y con soporte de íconos temáticos de Android 13),
+  pantalla de acceso y página de descarga.
+
+### Corregido
+- Los recordatorios usan un ícono propio, legible en la barra de notificaciones.
+
 ## [1.0.0] - 2026-12-29
 
 ### Añadido
